@@ -35,7 +35,6 @@ from pactkit.generators.deployer import (
 )
 from pactkit.managed_docs import upsert_managed_block
 from pactkit.prompts.rules import RULE_DEFINITIONS, normalize_rule_id
-
 from pactkit_dsh import declarations
 
 
@@ -77,6 +76,14 @@ class DshDeployer(DeployerBase):
         validate_config(config)
         if not global_only:
             config = activate_pactkit_maintainer_overlay(config, project_root)
+
+        # round19 #2: enforce the global boundary BEFORE the shared-Skill cleanup
+        # and any mkdir — a skills/ symlink into a project must abort before the
+        # cleaner deletes a project Skill dir matching the old manifest.
+        if not project_only:
+            from pactkit.deploy_shared import assert_global_component_boundary
+
+            assert_global_component_boundary(root)
 
         skills_dir = root / "skills"
         agents_dir = root / "agents"
