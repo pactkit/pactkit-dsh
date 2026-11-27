@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pactkit-dsh"
-version = "5.0.1"
+version = "5.0.3"
 description = "PactKit adapter for DeepSeek Harness (DSH)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-dependencies = ["pactkit>=5.0.0,<5.1.0"]
+# round20 #3: global deploy imports assert_global_component_boundary, first shipped
+# in core 5.0.3; the floor must exclude cores lacking it (ImportError at deploy).
+dependencies = ["pactkit>=5.0.3,<5.1.0"]
 authors = [{ name = "Slim" }]
 keywords = [
     "ai",
