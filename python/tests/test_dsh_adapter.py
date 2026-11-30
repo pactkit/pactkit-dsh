@@ -130,3 +130,16 @@ def test_global_only_does_not_read_or_write_the_project(tmp_path):
     assert not (project_root / "skills" / "pactkit-analyze").exists(), (
         "the non-global control must honor the project's restricted skill set"
     )
+
+
+def test_legacy_roles_are_opt_in_and_manifest_and_retirement_agree(tmp_path):
+    import json
+
+    root = tmp_path / "host"
+    for config,expected in ((None,[]),({"agents":["qa-engineer"]},["qa-engineer"]),
+                            ({"agents":[]},[]),({"agents":[]},[])):
+        DshDeployer().deploy(config=config,target=root,global_only=True)
+        manifest=json.loads((root/".pactkit-deployed.json").read_text())
+        assert manifest["agents"] == expected
+        assert {p.stem for p in (root/"agents").glob("*.md")} == set(expected)
+        assert (root/"skills/project-check/SKILL.md").is_file()

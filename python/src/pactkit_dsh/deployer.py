@@ -16,7 +16,6 @@ from pathlib import Path
 from pactkit import __version__
 from pactkit.config import (
     CURRENT_RULE_IDS,
-    VALID_AGENTS,
     VALID_COMMANDS,
     VALID_SKILLS,
     activate_pactkit_maintainer_overlay,
@@ -92,7 +91,7 @@ class DshDeployer(DeployerBase):
 
         enabled_skills = config.get("skills", sorted(VALID_SKILLS))
         enabled_rules = config.get("rules", sorted(CURRENT_RULE_IDS - {"pactkit-maintainer"}))
-        enabled_agents = config.get("agents", sorted(VALID_AGENTS))
+        enabled_agents = config.get("agents", [])
         enabled_commands = config.get("commands", sorted(VALID_COMMANDS))
 
         n_skills = _deploy_skills(skills_dir, enabled_skills, profile=self.profile)
