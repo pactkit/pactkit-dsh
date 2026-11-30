@@ -129,4 +129,4 @@ state is written by this plugin; everything it records is written by PactKit.
 
 MIT.
 
-PactKit's legacy role files are opt-in: fresh deployments ship zero specialist roles. Existing explicit `agents` lists are preserved; use `agents: []` to retire unmodified, PactKit-owned files. The DSH host and its native agents are unchanged.
+Bundled PactKit agent roles are retired. Existing PactKit role settings are ignored. DSH and its native agents are unchanged.

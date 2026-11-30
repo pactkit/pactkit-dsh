@@ -24,7 +24,6 @@ from pactkit.config import (
 )
 from pactkit.generators.deploy_base import DeployerBase, register_deployer
 from pactkit.generators.deployer import (
-    _deploy_agents,
     _deploy_commands,
     _deploy_guides,
     _deploy_rules,
@@ -58,6 +57,11 @@ class DshDeployer(DeployerBase):
         """
         if global_only and project_only:
             raise ValueError("global_only and project_only are mutually exclusive")
+        # Protect direct calls and forced installs before any target changes.
+        try:
+            from pactkit.deploy_manifest import retire_bundled_roles
+        except ImportError as exc:
+            raise RuntimeError("PactKit Core 5.0.4 or newer is required by the dsh adapter") from exc
         project_root = Path(project_root or Path.cwd()).resolve()
         root = Path(target) if target is not None else Path.home() / ".agents"
 
@@ -85,13 +89,11 @@ class DshDeployer(DeployerBase):
             assert_global_component_boundary(root)
 
         skills_dir = root / "skills"
-        agents_dir = root / "agents"
-        for directory in (root, skills_dir, agents_dir):
+        for directory in (root, skills_dir):
             directory.mkdir(parents=True, exist_ok=True)
 
         enabled_skills = config.get("skills", sorted(VALID_SKILLS))
         enabled_rules = config.get("rules", sorted(CURRENT_RULE_IDS - {"pactkit-maintainer"}))
-        enabled_agents = config.get("agents", [])
         enabled_commands = config.get("commands", sorted(VALID_COMMANDS))
 
         n_skills = _deploy_skills(skills_dir, enabled_skills, profile=self.profile)
@@ -102,12 +104,7 @@ class DshDeployer(DeployerBase):
             profile=self.profile,
         )
         _deploy_guides(root, profile=self.profile)
-        n_agents = _deploy_agents(
-            agents_dir,
-            enabled_agents,
-            profile=self.profile,
-            agent_models=config.get("agent_models", {}),
-        )
+        retire_bundled_roles(root)
         # Command playbooks deploy in the skill form, under the skills root —
         # the same shape classic uses, because DSH keys a skill by its
         # frontmatter `name` rather than by its directory.
@@ -141,7 +138,7 @@ class DshDeployer(DeployerBase):
             "skills": n_skills,
             "commands": n_commands,
             "rules": n_rules,
-            "agents": n_agents,
+            "agents": 0,
             "agents_md": str(agents_md),
             "manifest": str(manifest),
         }
