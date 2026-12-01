@@ -128,3 +128,5 @@ state is written by this plugin; everything it records is written by PactKit.
 ## License
 
 MIT.
+
+Bundled PactKit agent roles are retired. Existing PactKit role settings are ignored. DSH and its native agents are unchanged.

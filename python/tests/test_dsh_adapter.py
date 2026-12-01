@@ -52,11 +52,9 @@ def test_deploy_writes_the_global_contract(tmp_path):
     agents_md = (root / "AGENTS.md").read_text(encoding="utf-8")
     assert "PactKit Runtime Contract" in agents_md
     assert agents_md.count("<!-- pactkit:start") == 1
-    # Project-scoped default: a shared pactkit.yaml makes the workflow the
-    # default for changes, and the old blanket opt-in sentence must be gone.
     assert "pactkit.yaml" in agents_md
-    assert "go through the PactKit workflow" in agents_md
-    assert "skills are opt-in" not in agents_md
+    assert "it does not activate PDCA" in agents_md
+    assert "go through the PactKit workflow" not in agents_md
 
 
 def test_deploy_writes_the_manifest_doctor_reads(tmp_path):
@@ -130,3 +128,15 @@ def test_global_only_does_not_read_or_write_the_project(tmp_path):
     assert not (project_root / "skills" / "pactkit-analyze").exists(), (
         "the non-global control must honor the project's restricted skill set"
     )
+
+
+def test_legacy_roles_never_generate_from_config(tmp_path):
+    import json
+
+    root = tmp_path / "host"
+    for config in (None, {"agents": ["qa-engineer"]}, {"agents": []}):
+        DshDeployer().deploy(config=config, target=root, global_only=True)
+        manifest = json.loads((root / ".pactkit-deployed.json").read_text())
+        assert manifest["agents"] == []
+        assert not (root / "agents").exists()
+        assert (root / "skills/project-check/SKILL.md").is_file()
