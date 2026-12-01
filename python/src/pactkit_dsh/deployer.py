@@ -162,9 +162,8 @@ class DshDeployer(DeployerBase):
             lines.extend((RULE_DEFINITIONS["runtime"].content.strip(), ""))
         lines.extend(
             (
-                "In a project with a shared `pactkit.yaml`, changes to code, specs, the board, "
-                "or configuration go through the PactKit workflow; ordinary questions and "
-                "reviews stay outside PDCA.",
+                "Use PDCA only when the user explicitly invokes a PactKit phase or asks "
+                "for the workflow. A shared `pactkit.yaml` supplies policy; it does not activate PDCA.",
                 "When a PactKit skill is invoked explicitly, it loads only its phase contract "
                 "and declared shared modules.",
                 "",
