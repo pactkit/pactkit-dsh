@@ -45,7 +45,7 @@ ls ~/.agents/skills/project-act/   # SKILL.md with `name:` and inlined rules
 ## A note on `pactkit update --format dsh` warnings
 
 The CLI prints lines like `NOT enforced on this host: secrets_gate, auth_gate,
-tamper_guard, spec_guard — the dsh channel installs no pre-tool hook`. That is
+tamper_guard — the dsh channel installs no pre-tool hook`. That is
 true **of this adapter** and is not a defect: the Python half installs no hook,
 because DSH's pre-tool interception is the JavaScript plugin in the repository
 root (`tools/pre-execute`). The two halves are deliberately separate — the
