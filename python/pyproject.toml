@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pactkit-dsh"
-version = "5.2.2"
+version = "5.2.3"
 description = "PactKit adapter for DeepSeek Harness (DSH)"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 # The shared manifest and retirement APIs used by this adapter are available
 # in Core 5.0.4, including the legacy role ownership and retirement API.
-dependencies = ["pactkit>=5.2.2,<5.3.0"]
+dependencies = ["pactkit>=5.2.3,<5.3.0"]
 authors = [{ name = "Slim" }]
 keywords = [
     "ai",
